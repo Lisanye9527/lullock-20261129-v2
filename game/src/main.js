@@ -38,6 +38,27 @@ function gapForRing(index) {
 
 const puzzle = createPuzzle(gapForRing);
 
+// A read-only handle for automated checks (and for anyone curious): the
+// session's phase, where the piece sits, where the active gap sits, whether
+// they line up, and how many rings are settled.
+window.__lullock = {
+  get phase() {
+    return phase;
+  },
+  get pieceAngle() {
+    return puzzle.pieceAngle;
+  },
+  get activeGap() {
+    return puzzle.activeGap;
+  },
+  get aligned() {
+    return puzzle.aligned;
+  },
+  get settledCount() {
+    return puzzle.settledCount;
+  },
+};
+
 let phase = 'title';
 let breathStartMs = 0;
 let dragging = false;
@@ -218,5 +239,7 @@ function frame(nowMs) {
 }
 
 renderer.resize();
-announce('Lullock. A bedtime puzzle that dims you to sleep. Click anywhere, or press any key, to begin.');
+if (!shot) {
+  announce('Lullock. A bedtime puzzle that dims you to sleep. Click anywhere, or press any key, to begin.');
+}
 requestAnimationFrame(frame);

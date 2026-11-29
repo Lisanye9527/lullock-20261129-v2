@@ -97,21 +97,24 @@ export function createRenderer(canvas) {
     ctx.arc(centreX, centreY, radius, gap + gapHalf, gap + Math.PI * 2 - gapHalf);
     ctx.stroke();
     if (settled) {
-      ctx.globalAlpha = 0.25;
-      ctx.fillStyle = COLORS.moon;
+      // A settled ring keeps a soft band of light, not a filled disc: the
+      // gap stays open as a quiet notch in the ring.
+      ctx.globalAlpha = 0.3;
+      ctx.strokeStyle = COLORS.moon;
+      ctx.lineWidth = 15;
       ctx.beginPath();
       ctx.arc(centreX, centreY, radius, gap + gapHalf, gap + Math.PI * 2 - gapHalf);
-      ctx.lineTo(centreX, centreY);
-      ctx.closePath();
-      ctx.fill();
+      ctx.stroke();
     }
     ctx.globalAlpha = 1;
   }
 
   function drawPiece(centreX, centreY, radius, pieceAngleDeg, ready, timeSec) {
+    // Canvas angles: 0 is east, growing clockwise — the same convention the
+    // gaps use, so a piece that reads as aligned is aligned.
     const angle = (pieceAngleDeg * Math.PI) / 180;
-    const x = centreX + Math.sin(angle) * radius;
-    const y = centreY - Math.cos(angle) * radius;
+    const x = centreX + Math.cos(angle) * radius;
+    const y = centreY + Math.sin(angle) * radius;
     const pulse = ready ? 1 + 0.12 * Math.sin(timeSec * 2.2) : 1;
     const size = 17 * pulse;
     const glow = ctx.createRadialGradient(x, y, size * 0.3, x, y, size * 2.6);
@@ -121,11 +124,11 @@ export function createRenderer(canvas) {
     ctx.beginPath();
     ctx.arc(x, y, size * 2.6, 0, Math.PI * 2);
     ctx.fill();
-    // A small crescent, pointing along the ring.
+    // A small crescent, its open side facing the ring's centre.
     ctx.fillStyle = ready ? COLORS.pieceReady : COLORS.piece;
     ctx.beginPath();
     ctx.arc(x, y, size, angle - 1.1, angle + 1.1);
-    ctx.arc(x + Math.sin(angle) * size * 0.45, y - Math.cos(angle) * size * 0.45, size * 0.85, angle + 1.1, angle - 1.1, true);
+    ctx.arc(x - Math.cos(angle) * size * 0.45, y - Math.sin(angle) * size * 0.45, size * 0.85, angle + 1.1, angle - 1.1, true);
     ctx.closePath();
     ctx.fill();
   }

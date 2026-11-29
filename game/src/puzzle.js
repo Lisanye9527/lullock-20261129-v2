@@ -78,8 +78,10 @@ export function createPuzzle(randomGap) {
     },
 
     // Point at the centre from the pointer and turn the piece to face it.
+    // Canvas angles: 0 is east, growing clockwise — the same convention
+    // the gaps use, so aiming at a gap puts the piece over it.
     aimPieceAt(x, y, centreX, centreY) {
-      const angle = (Math.atan2(y - centreY, x - centreX) * 180) / Math.PI + 90;
+      const angle = (Math.atan2(y - centreY, x - centreX) * 180) / Math.PI;
       this.pieceAngle = wrapDegrees(angle);
     },
 
